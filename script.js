@@ -1,5 +1,8 @@
-// ============ STAR FIELD GENERATOR ============
+// ============================================================
+// STAR FIELD GENERATOR
+// ============================================================
 function scatterStars(container, count, opts = {}) {
+  if (!container) return;
   const { minSize = 1, maxSize = 3, color = "#ffffff" } = opts;
   const frag = document.createDocumentFragment();
   for (let i = 0; i < count; i++) {
@@ -18,148 +21,178 @@ function scatterStars(container, count, opts = {}) {
   }
   container.appendChild(frag);
 }
+const twinkleStyle = document.createElement("style");
+twinkleStyle.textContent = `@keyframes twinkle{0%,100%{opacity:.15}50%{opacity:.9}}`;
+document.head.appendChild(twinkleStyle);
 
-// twinkle keyframes (inject once)
-const styleTag = document.createElement("style");
-styleTag.textContent = `@keyframes twinkle{0%,100%{opacity:.15}50%{opacity:.9}}`;
-document.head.appendChild(styleTag);
-
-document.addEventListener("DOMContentLoaded", () => {
-  scatterStars(document.getElementById("heroStars"), 40, { minSize: 1, maxSize: 2, color: "#ffffff" });
-  scatterStars(document.querySelector(".journey-stars"), 70, { minSize: 1, maxSize: 2.4, color: "#ffffff" });
-
-  runIntro();
-  setupScrollReveals();
-  setupNav();
-});
-
-// ============ INTRO TIMELINE ============
+// ============================================================
+// INTRO TIMELINE — pure setTimeout/CSS-class driven, autoplay,
+// mirrors the reference video's timing (no external deps).
+// ============================================================
 function runIntro() {
   const intro = document.getElementById("intro");
-  const stageA = document.getElementById("stage-madeit");
-  const stageB = document.getElementById("stage-madeit-dark");
-  const stageC = document.getElementById("stage-breathe");
-  const skipBtn = document.getElementById("skipIntro");
+  const flash = document.getElementById("flashFrame");
+  const stageWhite = document.getElementById("stage-white");
+  const stageDark = document.getElementById("stage-dark");
+  const stageBreathe = document.getElementById("stage-breathe");
+  const hero = document.getElementById("hero");
+  const nav = document.querySelector(".topnav");
 
-  document.body.style.overflow = "hidden";
+  const timers = [];
+  const at = (ms, fn) => timers.push(setTimeout(fn, ms));
 
-  let tl;
-
-  const finishIntro = () => {
-    if (tl) tl.kill();
-    const done = () => {
-      intro.style.display = "none";
-      document.body.style.overflow = "";
-      document.querySelector(".topnav").classList.add("show");
-    };
-    if (typeof gsap === "undefined") {
-      intro.style.transition = "opacity .7s ease";
-      intro.style.opacity = "0";
-      setTimeout(done, 700);
-      return;
-    }
-    gsap.to(intro, {
-      autoAlpha: 0,
-      duration: 0.7,
-      ease: "power2.out",
-      onComplete: done
-    });
+  let finished = false;
+  const finishNow = () => {
+    if (finished) return;
+    finished = true;
+    timers.forEach(clearTimeout);
+    intro.classList.remove("intro-hidden");
+    // force-hide instantly
+    intro.style.transition = "none";
+    intro.classList.add("intro-hidden");
+    intro.classList.add("intro-removed");
+    document.body.classList.remove("intro-lock");
+    hero.classList.add("reveal-on");
+    nav.classList.add("show");
   };
 
-  skipBtn.addEventListener("click", finishIntro);
-
-  if (typeof gsap === "undefined") {
-    // fallback if CDN fails
-    finishIntro();
-    return;
-  }
-
-  gsap.set([stageB, stageC], { autoAlpha: 0 });
-  gsap.set(stageA, { autoAlpha: 1 });
-
-  tl = gsap.timeline({
-    defaults: { ease: "power2.inOut" },
-    onComplete: finishIntro
+  // Allow a quiet skip via click or Escape (no visible button, per request)
+  intro.addEventListener("click", finishNow);
+  window.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") finishNow();
   });
 
-  tl.from(".layer-a", { opacity: 0, duration: 0.6 })
-    .from(".layer-b", { opacity: 0, duration: 0.6 }, "<0.15")
-    .to(stageA, { autoAlpha: 0, duration: 0.6 }, "+=0.9")
-    .set(stageA, { display: "none" })
-    .to(stageB, { autoAlpha: 1, duration: 0.6 }, "<")
-    .from(".madeit-text.dark", { y: 10, opacity: 0, duration: 0.6 }, "<")
-    .from(".mini-figure", { opacity: 0, y: -20, duration: 0.8 }, "<0.2")
-    .to(stageB, { autoAlpha: 0, duration: 0.7 }, "+=1.1")
-    .set(stageB, { display: "none" })
-    .to(stageC, { autoAlpha: 1, duration: 0.7 }, "<")
-    .from(".breathe-copy h2", { y: 16, opacity: 0, duration: 0.7 }, "<0.1")
-    .from(".breathe-copy p", { y: 12, opacity: 0, duration: 0.7 }, "<0.15")
-    .from(".seated-svg", { opacity: 0, x: 30, duration: 0.9 }, "<0.1")
-    .to(stageC, { autoAlpha: 0, duration: 0.9 }, "+=1.8");
+  // --- Timeline (ms), matched against reference video pacing ---
+  // 0.00 - 0.28s : quick red glitch flash "YOU"
+  at(0, () => flash.classList.add("flash-on"));
+
+  // 0.28s : white stage on, neon draw-in (fast flicker-on)
+  at(280, () => stageWhite.classList.add("stage-on"));
+
+  // 0.75s : crossfade to dark/pink stage with falling figure
+  at(750, () => {
+    stageWhite.classList.remove("stage-on");
+    stageDark.classList.add("stage-on");
+  });
+
+  // 3.60s : crossfade to purple "breathe" stage
+  at(3600, () => {
+    stageDark.classList.remove("stage-on");
+    stageBreathe.classList.add("stage-on");
+  });
+
+  // 6.30s : subtle hue shift purple -> magenta mid-hold
+  at(6300, () => stageBreathe.classList.add("hue-shift"));
+
+  // 8.20s : begin closing breathe stage + fading whole overlay to reveal hero
+  at(8200, () => {
+    stageBreathe.classList.remove("stage-on");
+  });
+  at(8500, () => {
+    intro.style.transition = "";
+    intro.classList.add("intro-hidden");
+    hero.classList.add("reveal-on");
+    nav.classList.add("show");
+  });
+  at(9250, () => {
+    intro.classList.add("intro-removed");
+    document.body.classList.remove("intro-lock");
+    finished = true;
+  });
 }
 
-// ============ SCROLL REVEALS ============
-function setupScrollReveals() {
-  if (typeof gsap === "undefined") {
-    document.querySelectorAll(".item").forEach(el => {
-      el.style.opacity = 1;
-      el.style.transform = "none";
-    });
-    return;
-  }
-  gsap.registerPlugin(ScrollTrigger);
+// ============================================================
+// PARALLAX — continuous rAF loop combining scroll depth +
+// subtle mouse-driven drift for hero layers.
+// ============================================================
+function setupParallax() {
+  const els = Array.from(document.querySelectorAll(".pw"));
+  if (!els.length) return;
 
-  gsap.utils.toArray(".item").forEach((item, i) => {
-    gsap.to(item, {
-      opacity: 1,
-      y: 0,
-      duration: 0.9,
-      ease: "power3.out",
-      scrollTrigger: {
-        trigger: item,
-        start: "top 85%",
-        toggleActions: "play none none reverse"
+  let mouseX = 0, mouseY = 0; // normalized -1..1
+  const hero = document.getElementById("hero");
+  if (hero) {
+    hero.addEventListener("mousemove", (e) => {
+      const r = hero.getBoundingClientRect();
+      mouseX = ((e.clientX - r.left) / r.width - 0.5) * 2;
+      mouseY = ((e.clientY - r.top) / r.height - 0.5) * 2;
+    });
+    hero.addEventListener("mouseleave", () => { mouseX = 0; mouseY = 0; });
+  }
+
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  function tick() {
+    const vh = window.innerHeight;
+    for (const el of els) {
+      const speed = parseFloat(el.dataset.speed) || 0;
+      const rect = el.getBoundingClientRect();
+      // skip work for elements far outside viewport (perf)
+      if (rect.bottom < -400 || rect.top > vh + 400) continue;
+      const centerDelta = (rect.top + rect.height / 2) - vh / 2;
+      let ty = -centerDelta * speed * 0.15;
+      let tx = 0;
+      if (!reduced && el.classList.contains("pw-mouse")) {
+        tx += mouseX * 12 * Math.abs(speed) * 3;
+        ty += mouseY * 10 * Math.abs(speed) * 3;
+      }
+      el.style.transform = `translate3d(${tx.toFixed(2)}px, ${ty.toFixed(2)}px, 0)`;
+    }
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+}
+
+// ============================================================
+// SCROLL REVEALS — IntersectionObserver, no external deps
+// ============================================================
+function setupScrollReveals() {
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add("in-view");
+      } else {
+        entry.target.classList.remove("in-view");
       }
     });
-    const icon = item.querySelector(".item-icon");
-    if (icon) {
-      gsap.fromTo(icon, { opacity: 0, scale: 0.7 }, {
-        opacity: 0.95,
-        scale: 1,
-        duration: 1,
-        ease: "back.out(1.6)",
-        scrollTrigger: {
-          trigger: item,
-          start: "top 75%",
-          toggleActions: "play none none reverse"
-        }
-      });
-    }
-  });
+  }, { threshold: 0.22 });
 
-  gsap.from(".sunset-copy", {
-    opacity: 0,
-    y: 30,
-    duration: 1,
-    scrollTrigger: { trigger: ".sunset", start: "top 70%" }
-  });
-  gsap.from(".cta-btn", {
-    opacity: 0,
-    y: 20,
-    duration: 1,
-    delay: 0.2,
-    scrollTrigger: { trigger: ".sunset", start: "top 55%" }
-  });
+  document.querySelectorAll(".item").forEach((item) => io.observe(item));
+
+  const sunset = document.getElementById("sunset");
+  if (sunset) {
+    const io2 = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) entry.target.classList.add("in-view");
+      });
+    }, { threshold: 0.15 });
+    io2.observe(sunset);
+  }
 }
 
-// ============ NAV SHOW/HIDE ON SCROLL ============
+// ============================================================
+// NAV SHOW/HIDE
+// ============================================================
 function setupNav() {
   const nav = document.querySelector(".topnav");
   window.addEventListener("scroll", () => {
-    if (window.scrollY > window.innerHeight * 0.6) {
+    if (window.scrollY > window.innerHeight * 0.5) {
       nav.classList.add("show");
-    } else {
+    } else if (document.body.classList.contains("intro-lock")) {
       nav.classList.remove("show");
     }
-  });
+  }, { passive: true });
 }
+
+// ============================================================
+// INIT
+// ============================================================
+document.addEventListener("DOMContentLoaded", () => {
+  scatterStars(document.getElementById("heroStars"), 40, { minSize: 1, maxSize: 2 });
+  scatterStars(document.querySelector(".journey-stars"), 70, { minSize: 1, maxSize: 2.4 });
+
+  runIntro();
+  setupParallax();
+  setupScrollReveals();
+  setupNav();
+});

@@ -9,10 +9,10 @@
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,700;0,900;1,500;1,600;1,700;1,900&family=Poppins:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
-<body>
+<body class="intro-lock">
 
-<!-- Grain overlay (global) -->
-<svg class="grain-defs" width="0" height="0">
+<!-- Grain + gradient defs (global) -->
+<svg class="defs-only" width="0" height="0">
   <filter id="grainFilter">
     <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" stitchTiles="stitch" result="noise"/>
     <feColorMatrix in="noise" type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.045 0"/>
@@ -29,43 +29,8 @@
   </radialGradient>
 </svg>
 
-<!-- ============ INTRO OVERLAY ============ -->
-<div id="intro" aria-hidden="true">
-  <button id="skipIntro" type="button">Skip →</button>
-
-  <div class="intro-stage" id="stage-madeit">
-    <h1 class="madeit-text">
-      <span class="layer layer-a">YOU MADE IT.</span>
-      <span class="layer layer-b">YOU MADE IT.</span>
-    </h1>
-  </div>
-
-  <div class="intro-stage" id="stage-madeit-dark">
-    <h1 class="madeit-text dark">YOU MADE IT.</h1>
-    <div class="mini-figure">
-      <svg viewBox="0 0 120 160" class="fall-svg-small">
-        <use href="#fallingFigure"></use>
-      </svg>
-    </div>
-  </div>
-
-  <div class="intro-stage" id="stage-breathe">
-    <div class="breathe-inner">
-      <div class="breathe-copy">
-        <h2>Take a breath.</h2>
-        <p>Nobody here is trying to sell you anything<br>in the next thirty seconds.</p>
-      </div>
-      <div class="seated-figure">
-        <svg viewBox="0 0 220 260" class="seated-svg">
-          <use href="#seatedFigure"></use>
-        </svg>
-      </div>
-    </div>
-  </div>
-</div>
-
 <!-- ============ SVG SYMBOL LIBRARY ============ -->
-<svg width="0" height="0" style="position:absolute">
+<svg width="0" height="0" class="defs-only">
   <defs>
     <symbol id="fallingFigure" viewBox="0 0 220 300">
       <g fill="#0c1526" opacity="0.98">
@@ -82,27 +47,18 @@
 
     <symbol id="seatedFigure" viewBox="0 0 220 260">
       <g fill="#fdf5ef">
-        <!-- stool -->
         <rect x="66" y="192" width="8" height="56" rx="3" opacity=".9"/>
         <rect x="150" y="192" width="8" height="56" rx="3" opacity=".9"/>
         <rect x="60" y="184" width="104" height="12" rx="6" opacity=".9"/>
-        <!-- head -->
         <circle cx="128" cy="34" r="20"/>
-        <!-- neck -->
         <rect x="120" y="50" width="16" height="14" rx="6"/>
-        <!-- torso, hunched forward -->
         <path d="M96 66 C118 60 148 66 158 88 C166 106 160 128 148 150 L120 146 C126 126 128 106 116 90 C108 80 98 76 96 66 Z"/>
-        <!-- upper arm to knee -->
         <path d="M100 78 C88 92 80 108 78 126 C77 134 88 136 90 128 C93 114 100 100 112 88 Z"/>
-        <!-- forearm resting -->
         <path d="M80 122 C70 130 58 134 46 132 C40 131 40 122 47 121 C58 119 68 116 76 110 Z"/>
-        <!-- thighs -->
         <path d="M96 148 C90 158 88 172 90 184 L114 184 C112 170 112 158 116 148 Z"/>
         <path d="M118 148 C122 160 132 168 148 170 L150 182 C130 182 116 174 108 160 Z"/>
-        <!-- shins -->
         <rect x="86" y="182" width="16" height="52" rx="7"/>
         <rect x="130" y="168" width="16" height="66" rx="7" transform="rotate(6 138 168)"/>
-        <!-- feet -->
         <ellipse cx="88" cy="240" rx="16" ry="7"/>
         <ellipse cx="146" cy="238" rx="16" ry="7"/>
       </g>
@@ -140,6 +96,41 @@
   </defs>
 </svg>
 
+<!-- ============ INTRO OVERLAY (timed animation, autoplay) ============ -->
+<div id="intro" aria-hidden="true">
+
+  <div class="flash-frame" id="flashFrame">YOU</div>
+
+  <div class="intro-stage" id="stage-white" data-stage="1">
+    <h1 class="madeit-svg-wrap">
+      <svg viewBox="0 0 900 140" class="madeit-svg" preserveAspectRatio="xMidYMid meet">
+        <text x="450" y="105" text-anchor="middle" class="madeit-outline madeit-outline-a">YOU MADE IT.</text>
+        <text x="450" y="105" text-anchor="middle" class="madeit-outline madeit-outline-b">YOU MADE IT.</text>
+      </svg>
+    </h1>
+  </div>
+
+  <div class="intro-stage" id="stage-dark" data-stage="2">
+    <h1 class="madeit-text dark">YOU MADE IT.</h1>
+    <div class="mini-figure">
+      <svg viewBox="0 0 120 160" class="fall-svg-small"><use href="#fallingFigure"></use></svg>
+    </div>
+  </div>
+
+  <div class="intro-stage" id="stage-breathe" data-stage="3">
+    <div class="breathe-inner">
+      <div class="breathe-copy">
+        <h2>Take a breath.</h2>
+        <p>Nobody here is trying to sell you anything<br>in the next thirty seconds.</p>
+      </div>
+      <div class="seated-figure">
+        <svg viewBox="0 0 220 260" class="seated-svg"><use href="#seatedFigure"></use></svg>
+      </div>
+    </div>
+  </div>
+
+</div>
+
 <!-- ============ MAIN SITE ============ -->
 <div id="site">
 
@@ -151,19 +142,31 @@
   <!-- HERO -->
   <header class="hero" id="hero">
     <div class="stars" id="heroStars"></div>
-    <div class="sun"></div>
-    <div class="cloud cloud-1"><svg viewBox="0 0 300 140"><use href="#cloudShape"/></svg></div>
-    <div class="cloud cloud-2"><svg viewBox="0 0 300 140"><use href="#cloudShape"/></svg></div>
-    <div class="cloud cloud-3"><svg viewBox="0 0 300 140"><use href="#cloudShape"/></svg></div>
 
-    <div class="hero-copy">
-      <p class="hero-line1">If our way of thinking</p>
-      <p class="hero-line2">FEELS LIKE YOURS,</p>
-      <p class="hero-line3">we'll build something <em>remarkable together.</em></p>
+    <div class="pw pw-sun pw-mouse" data-speed="0.12">
+      <div class="sun"></div>
     </div>
 
-    <div class="hero-figure">
-      <svg viewBox="0 0 220 300" class="fall-svg-hero"><use href="#fallingFigure"/></svg>
+    <div class="pw pw-cloud1 pw-mouse" data-speed="0.22">
+      <div class="cloud cloud-1"><svg viewBox="0 0 300 140"><use href="#cloudShape"/></svg></div>
+    </div>
+    <div class="pw pw-cloud2 pw-mouse" data-speed="0.4">
+      <div class="cloud cloud-2"><svg viewBox="0 0 300 140"><use href="#cloudShape"/></svg></div>
+    </div>
+    <div class="pw pw-cloud3 pw-mouse" data-speed="0.18">
+      <div class="cloud cloud-3"><svg viewBox="0 0 300 140"><use href="#cloudShape"/></svg></div>
+    </div>
+
+    <div class="hero-copy pw" data-speed="0.06">
+      <p class="hero-line1 reveal-up" style="--d:0s">If our way of thinking</p>
+      <p class="hero-line2 reveal-up" style="--d:.12s">FEELS LIKE YOURS,</p>
+      <p class="hero-line3 reveal-up" style="--d:.24s">we'll build something <em>remarkable together.</em></p>
+    </div>
+
+    <div class="hero-figure pw pw-mouse" data-speed="0.32" id="heroFigureWrap">
+      <div class="hero-figure-inner">
+        <svg viewBox="0 0 220 300" class="fall-svg-hero"><use href="#fallingFigure"/></svg>
+      </div>
     </div>
 
     <div class="scroll-hint">
@@ -174,8 +177,11 @@
 
   <!-- NUMBERED SECTION -->
   <section class="journey" id="journey">
+    <div class="vignette vignette-top"></div>
     <div class="journey-stars"></div>
-    <div class="cloud-dark cloud-dark-1"><svg viewBox="0 0 300 140"><use href="#cloudShape"/></svg></div>
+    <div class="pw pw-clouddark" data-speed="0.15">
+      <div class="cloud-dark cloud-dark-1"><svg viewBox="0 0 300 140"><use href="#cloudShape"/></svg></div>
+    </div>
 
     <ul class="item-list">
 
@@ -252,16 +258,19 @@
 
   <!-- SUNSET / CTA -->
   <section class="sunset" id="sunset">
-    <div class="streak"></div>
+    <div class="vignette vignette-top soft"></div>
+    <div class="pw pw-streak" data-speed="0.3"><div class="streak"></div></div>
     <div class="sunset-star"></div>
-    <div class="cloud-pink cloud-pink-1"><svg viewBox="0 0 300 140"><use href="#cloudShape"/></svg></div>
+    <div class="pw pw-cloudpink" data-speed="0.22">
+      <div class="cloud-pink cloud-pink-1"><svg viewBox="0 0 300 140"><use href="#cloudShape"/></svg></div>
+    </div>
 
-    <div class="sunset-copy">
+    <div class="sunset-copy pw" data-speed="0.08">
       <p class="sunset-line1">Take your time.</p>
       <p class="sunset-line2">We'll be here.</p>
     </div>
 
-    <div class="sun-rise">
+    <div class="sun-rise pw" data-speed="-0.1">
       <span class="sun-logo">NOVA</span>
     </div>
 
@@ -278,8 +287,6 @@
 
 </div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
 <script src="script.js"></script>
 </body>
 </html>
